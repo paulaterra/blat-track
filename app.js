@@ -1,19 +1,20 @@
+
 const STORAGE_KEY='blat-al-dia-v4';
 const OLD_STORAGE_KEY='blat-al-dia-v3';
 const LEGACY_STORAGE_KEY='blat-al-dia-v2';
 const DB_NAME='blat-al-dia-files';
 const DB_STORE='files';
 
-const todayISO=()=>new Date().toISOString().slice(0,10);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const uid=(prefix='id')=>`${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 
-const ICONS={
+const ICONS={"tablet": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"m6.4 17.6 11.2-11.2M6.5 10a6 6 0 0 1 4-4\"/>", "parasite": "<ellipse cx=\"12\" cy=\"13.5\" rx=\"4\" ry=\"5.5\"/><path d=\"M10 8c-2-3.5 6-3.5 4 0M8 11 4 8M8 13.5H3M8 16l-4 3M16 11l4-3M16 13.5h5M16 16l4 3M12 10v8\"/>", "groom-brush": "<rect x=\"5.5\" y=\"2.5\" width=\"13\" height=\"13\" rx=\"4.5\"/><path d=\"M10 15.5V20a2 2 0 0 0 4 0v-4.5\"/><path d=\"M8.5 6h.1m3.4 0h.1m3.4 0h.1M8.5 9h.1m3.4 0h.1m3.4 0h.1M8.5 12h.1m3.4 0h.1m3.4 0h.1\"/>", "bubbles": "<circle cx=\"8.5\" cy=\"14\" r=\"5.5\"/><circle cx=\"16.5\" cy=\"6.5\" r=\"4\"/><circle cx=\"18\" cy=\"18\" r=\"2.5\"/><path d=\"M6 13a3 3 0 0 1 2-1.6M15 5l1-1M4 3v4M2 5h4\"/>", "comb": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"5\" rx=\"2\"/><path d=\"M5 9v5M8 9v5M11 9v5M14 9v5M17 9v5M20 9v5M4 19q2.5-3 5 0t5 0t5 0\"/>", "ear": "<path d=\"M7 16c-1-3-4-4-4-8a7 7 0 0 1 14 0c0 3-2 5-4 7s-1 6-5 6c-2 0-3-1-3-3M7 8a3 3 0 0 1 6 0c0 2-3 2-3 4\"/>", "tooth": "<path d=\"M12 5C5 0 1 6 4 13c1 3 1 8 4 8 2 0 1-7 4-7s2 7 4 7c3 0 3-5 4-8 3-7-1-13-8-8Z\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "stethoscope": "<path d=\"M5 3H3v6a5 5 0 0 0 10 0V3h-2M8 14v2a4 4 0 0 0 8 0v-2\"/><circle cx=\"18\" cy=\"12\" r=\"2.5\"/>", "lab": "<path d=\"M8 3h8M9 3v8l-5 8a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-5-8V3M7 15h10\"/>", "scale": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><path d=\"M7 10a5 5 0 0 1 10 0M12 10l2-3\"/>", "activity": "<path d=\"M2 12h5l3-7 4 14 3-7h5\"/>", "bone": "<path d=\"M7 8a3 3 0 1 1-4-4 3 3 0 0 1 5 1l8 8a3 3 0 0 1 5 1 3 3 0 1 1-4 4 3 3 0 0 1-5-1L7 12a3 3 0 0 1-5-1 3 3 0 0 1 5-3Z\"/>",
   paw:'<path d="M7.2 10.2c1.2 0 2.1-1.2 2.1-2.8S8.4 4.5 7.2 4.5 5.1 5.8 5.1 7.4s.9 2.8 2.1 2.8ZM16.8 10.2c1.2 0 2.1-1.2 2.1-2.8s-.9-2.9-2.1-2.9-2.1 1.3-2.1 2.9.9 2.8 2.1 2.8ZM3.8 15.1c1.1.3 2.2-.6 2.6-2s-.1-2.8-1.2-3.1-2.2.6-2.6 2 .1 2.8 1.2 3.1ZM20.2 15.1c1.1-.3 1.6-1.7 1.2-3.1s-1.5-2.3-2.6-2-1.6 1.7-1.2 3.1 1.5 2.3 2.6 2Z"/><path d="M12 11.8c-2.8 0-5.7 3.2-5.7 5.7 0 1.8 1.5 3 3.2 2.4 1.4-.5 1.8-.8 2.5-.8s1.1.3 2.5.8c1.7.6 3.2-.6 3.2-2.4 0-2.5-2.9-5.7-5.7-5.7Z"/>',
   home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
   clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8 10h8M8 14h8M8 18h5"/>',
   notebook:'<path d="M5 4h13a1 1 0 0 1 1 1v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 2v4M12 2v4M16 2v4M8 10h7M8 14h7"/>',
-  dog:'<path d="M7 7c-2.4.7-3.6 3-3.1 5.2.3 1.5 1.2 2.6 2.5 3.3M17 7c2.4.7 3.6 3 3.1 5.2-.3 1.5-1.2 2.6-2.5 3.3"/><path d="M7.5 8c.7-3 2.5-4.6 4.5-4.6S15.8 5 16.5 8c.9 4-.2 9.5-4.5 11-4.3-1.5-5.4-7-4.5-11Z"/><path d="M9.4 10.4h.1M14.5 10.4h.1"/><path d="M10.5 14c1-1 2-1 3 0-.3 1.3-.8 1.8-1.5 1.8s-1.2-.5-1.5-1.8ZM9.6 17c1.6 1.5 3.2 1.5 4.8 0"/>',
+  dog:'<path d="M7 6.5a8 8 0 0 1 10 0M5.2 12.5c0 5 2.7 7.5 6.8 7.5s6.8-2.5 6.8-7.5M7 6.5C4 3.8 2 6 2 9.5c0 2.5 1.4 4.3 3.2 3 1.2-.9 1.8-3.1 1.8-6ZM17 6.5c3-2.7 5-.5 5 3 0 2.5-1.4 4.3-3.2 3-1.2-.9-1.8-3.1-1.8-6Z"/><path d="M9 11.5h.1m5.9 0h.1M11 14.5h2l-1 1Z"/>',
   'dog-minimal':'<path d="M7.4 9c-1-2.8-2.8-4.2-4.3-4-.5 1-.8 2.3-.8 3.9 0 2.8 1.1 5.4 3 7.3"/><path d="M16.6 9c1-2.8 2.8-4.2 4.3-4 .5 1 .8 2.3.8 3.9 0 2.8-1.1 5.4-3 7.3"/><path d="M7.7 9.2C8.3 5 10 2.9 12 2.9s3.7 2.1 4.3 6.3c.7 4.1-.5 8.5-4.3 10.1-3.8-1.6-5-6-4.3-10.1Z"/><path d="M9.4 10.8h.1M14.5 10.8h.1"/><path d="M10.8 13.7c.6-.5 1.8-.5 2.4 0"/><path d="M9.8 16.1c1.3 1.1 3.1 1.1 4.4 0"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="m4 16-.8 4 4-.8L18.5 7.9l-3.2-3.2L4 16Z"/><path d="m13.8 6.2 3.2 3.2"/>',
   bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
@@ -34,33 +35,37 @@ const ICONS={
   smartphone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/>',
   send:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
   sync:'<path d="M20 7h-5V2"/><path d="M20 7a8 8 0 0 0-14.5-2M4 17h5v5"/><path d="M4 17a8 8 0 0 0 14.5 2"/>',
+  settings:'<path d="M9.7 3.5 10.2 2h3.6l.5 1.5a2 2 0 0 0 2.7 1.1l1.5-.7 2.5 2.5-.7 1.5a2 2 0 0 0 1.1 2.7l1.6.5v3.6l-1.6.5a2 2 0 0 0-1.1 2.7l.7 1.5-2.5 2.5-1.5-.7a2 2 0 0 0-2.7 1.1l-.5 1.5h-3.6l-.5-1.5A2 2 0 0 0 7 21.2l-1.5.7L3 19.4l.7-1.5a2 2 0 0 0-1.1-2.7L1 14.7v-3.6l1.6-.5a2 2 0 0 0 1.1-2.7L3 6.4l2.5-2.5 1.5.7a2 2 0 0 0 2.7-1.1Z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="12" r="3.2"/>',
+  cat:'<path d="M4 13V5l6 4h4l6-4v8a8 7 0 0 1-16 0Z"/><path d="M9 13h.1M15 13h.1M11 16h2"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'
 };
+Object.assign(ICONS,{"pet-ear-clean": "<path d=\"M3 9c2-3.8 5.4-5.5 9.2-5.1 3.5.3 6.1 2.2 6.4 5.5.3 3.4-2.4 7.1-6.1 10.3-1.3 1.1-3.4.3-3.6-1.4l-.6-8.2C8.1 7.2 6.5 6 5 6.8\"/><path d=\"M11.5 8c2.3-.8 4.2.4 4 2.7-.2 2.2-1.7 4.3-3.3 5.7\"/><path d=\"M21 2v4m-2-2h4M3 14v4m-2-2h4\"/>", "pet-training": "<path d=\"M9 5a5.8 5.8 0 0 1 7 0l1.5 4.5M7 11c0 3 2 5 5 5s5-2 5-5M9 5C5 2.5 3 5.1 3.5 8.5c.3 2.1 2.3 3.1 3.7 1.2L9 5ZM16 5c4-2.5 6 0 5.5 3.5-.3 2.1-2.3 3.1-3.7 1.2L16 5Z\"/><path d=\"M10 9h.1m3.9 0h.1M11 12h2l-1 1Z\"/><path d=\"m14 20 2.2 2.2L21 17.4\"/>"});
 function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.file}</svg>`}
 function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{if(!el.dataset.iconDone){el.innerHTML=icon(el.dataset.icon);el.dataset.iconDone='1'}})}
 
-const seed={
-  profile:{name:'Blat',breed:'Golden Retriever',birthdate:'',weight:'',microchip:'',vet:'',allergies:'',regularMedication:'',photoX:50,photoY:50,photoZoom:1},
-  tracking:[
-    {id:'t1',name:'Milbemax',category:'Desparasitació',format:'Pastilla',subtype:'Desparasitació interna',lastDate:'2026-07-01',nextDate:'2026-10-01',intervalValue:3,intervalUnit:'months',notifyBefore:15,notifySameDay:true,notes:''},
-    {id:'t2',name:'Bravecto',category:'Desparasitació',format:'Pastilla',subtype:'Puces i paparres',lastDate:'2026-07-15',nextDate:'2026-10-15',intervalValue:3,intervalUnit:'months',notifyBefore:15,notifySameDay:true,notes:''},
-    {id:'t3',name:'Vacuna anual',category:'Vacuna',format:'Vacuna',subtype:'Recordatori anual',lastDate:'2025-11-08',nextDate:'2026-11-08',intervalValue:1,intervalUnit:'years',notifyBefore:15,notifySameDay:true,notes:''}
-  ],
-  guidelines:[
-    {id:'g1',title:'Problemes de pell',when:'Quan té una zona irritada o una ferida',instructions:'Si està infectat → Crema X\nSi només té ferida → Crema Y',products:'Crema X · Crema Y',notes:'Seguir la pauta veterinària indicada per aquell episodi.',tone:'peach',attachments:[]},
-    {id:'g2',title:'Diarrea',when:'Quan comença amb femtes toves',instructions:'Comprar menjar gastrointestinal X\nDonar durant 2–3 dies segons la pauta que ens van indicar',products:'Menjar gastrointestinal X',notes:'',tone:'mint',attachments:[]}
-  ],
-  journal:[
-    {id:'j1',date:'2026-08-14',type:'Salut',title:'Diarrea',notes:'Femtes toves. Vaig comprar el menjar gastrointestinal que ens havia recomanat el veterinari.',attachments:[]},
-    {id:'j2',date:'2026-07-03',type:'Salut',title:'Pell irritada',notes:'Zona irritada. Revisar si és només ferida o si sembla infectat abans d’aplicar la pauta corresponent.',attachments:[]}
-  ],
-  documents:[],
-  notifications:{emailEnabled:true,email:'paulaterrabosch@gmail.com',ntfyEnabled:true,ntfyServer:'https://ntfy.sh',ntfyTopic:'blat-paula-7f9k2x',lastSync:''},
-  deviceId:'',
-  notified:{}
-};
+const seed={profile:blankProfile(),tracking:[],guidelines:[],journal:[],documents:[],notifications:{emailEnabled:false,email:'',ntfyEnabled:false,ntfyServer:'https://ntfy.sh',ntfyTopic:'',lastSync:''},deviceId:'',notified:{}};
 
-let state=loadState();
+let state=normalizePets(loadState());
+const petFields=['profile','tracking','guidelines','journal','documents'];
+function blankProfile(){return {name:'',species:'dog',breed:'',birthdate:'',weight:'',microchip:'',vet:'',allergies:'',regularMedication:'',photoX:50,photoY:50,photoZoom:1}}
+function normalizePets(data){
+  const normalize=p=>{p.profile={...blankProfile(),...p.profile};for(const k of ['tracking','guidelines','journal','documents'])p[k]=Array.isArray(p[k])?p[k]:[];return p};
+  normalize(data);data.activePetId=data.activePetId||'legacy';data.otherPets=(Array.isArray(data.otherPets)?data.otherPets:[]).filter(p=>p&&p.id&&p.id!==data.activePetId).map(normalize);data.language=['ca','es','en'].includes(data.language)?data.language:'ca';data.notified=data.notified||{};data.deviceId=data.deviceId|| (crypto.randomUUID?crypto.randomUUID():uid('device'));return data;
+}
+function snapshotPet(){return {id:state.activePetId,...Object.fromEntries(petFields.map(k=>[k,state[k]]))}}
+function pets(){return [snapshotPet(),...state.otherPets].filter(p=>p.profile.name||p.tracking.length||p.guidelines.length||p.journal.length||p.documents.length)}
+function orderedPets(){return pets().sort((a,b)=>a.id==='legacy'?-1:b.id==='legacy'?1:a.id.localeCompare(b.id))}
+function photoKey(){return state.activePetId==='legacy'?'profile-photo':'profile-photo-'+state.activePetId}
+function switchPet(id){if(id===state.activePetId)return;const next=state.otherPets.find(p=>p.id===id);if(!next)return;const prev=snapshotPet();state.otherPets=state.otherPets.filter(p=>p.id!==id);if(prev.profile.name||prev.tracking.length||prev.guidelines.length||prev.journal.length||prev.documents.length)state.otherPets.push(prev);state.activePetId=id;petFields.forEach(k=>state[k]=next[k]);trackingFilter=documentFilter='Tots';saveState();renderAll()}
+async function removePet(id){const pet=pets().find(p=>p.id===id);if(!pet)return;if(!confirm(`${pet.profile.name}\n${tr('Vols eliminar aquesta mascota i tot el seu historial? Aquesta acció no es pot desfer.')}`))return;
+ const keys=[id==='legacy'?'profile-photo':'profile-photo-'+id,...pet.documents.map(d=>d.id),...pet.guidelines.flatMap(g=>(g.attachments||[]).map(a=>a.id)),...pet.journal.flatMap(j=>(j.attachments||[]).map(a=>a.id))];
+ state.otherPets=state.otherPets.filter(p=>p.id!==id);if(id===state.activePetId){const next=state.otherPets.shift();state.activePetId=next?.id||uid('pet');petFields.forEach(k=>state[k]=next?next[k]:(k==='profile'?blankProfile():[]));trackingFilter=documentFilter='Tots'}saveState();renderAll();navigate('configuracio');toast('Mascota eliminada');await Promise.all(keys.map(k=>deleteBlob(k)));syncNotificationBackend({silent:true});}
+function addPet(values){const id=uid('pet');state.otherPets.push({id,profile:{...blankProfile(),...values},tracking:[],guidelines:[],journal:[],documents:[]});switchPet(id);navigate('inici');toast('Mascota afegida')}
+function speciesLabel(p){return tr(({dog:'Gos',cat:'Gat',other:'Altres'})[p.species]||'Gos')}
+function petAge(p){if(!p.birthdate)return '';const b=new Date(p.birthdate+'T12:00:00'),n=new Date();let months=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth()-(n.getDate()<b.getDate()?1:0);if(months<0||!Number.isFinite(months))return '';let v=months>=12?Math.floor(months/12):months;return v+' '+tr(months>=12?(v===1?'any':'anys'):(v===1?'mes':'mesos'))}
+function petMeta(p){return [speciesLabel(p),p.breed,petAge(p)].filter(Boolean).join(' · ')}
+function renderPets(){const p=state.profile;document.getElementById('heroName').textContent=p.name||tr('La teva mascota');document.getElementById('heroMeta').textContent=petMeta(p);const list=orderedPets();document.querySelector('.pet-overview').classList.toggle('no-pets',!list.length);document.body.classList.toggle('no-active-pet',!list.length);document.getElementById('deleteCurrentPet').hidden=!list.length;document.querySelector('.pet-photo').classList.toggle('cat-avatar',p.species==='cat');document.querySelector('.pet-photo').classList.toggle('other-avatar',p.species==='other');document.getElementById('petSwitcher').innerHTML=list.map((x,i)=>`<button class="pet-chip pet-color-${i%6} ${x.id===state.activePetId?'selected':''}" data-pet="${esc(x.id)}" aria-pressed="${x.id===state.activePetId}"><span class="pet-mini">${icon(x.profile.species==='cat'?'cat':x.profile.species==='dog'?'dog':'paw',15)}</span><span>${esc(x.profile.name||tr('Mascota'))}</span></button>`).join('')+`<button class="pet-chip add-pet" data-add-pet aria-label="${tr('Afegir mascota')}">${icon('plus',18)}</button>`;document.getElementById('settingsPets').innerHTML=list.map(x=>`<div class="settings-pet-row"><button class="settings-pet" data-pet-edit="${esc(x.id)}">${icon(x.profile.species==='cat'?'cat':x.profile.species==='dog'?'dog':'paw')}<span><strong>${esc(x.profile.name||tr('Mascota'))}</strong><small>${esc(petMeta(x.profile))}</small></span>${icon('chevron-right',18)}</button><button type="button" class="delete-pet" data-delete-pet="${esc(x.id)}" aria-label="${tr('Eliminar mascota')}" title="${tr('Eliminar mascota')}">${icon('trash',19)}</button></div>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>{x.classList.toggle('selected',x.dataset.lang===state.language);x.setAttribute('aria-pressed',String(x.dataset.lang===state.language))});const due=state.tracking.filter(x=>x.nextDate&&daysBetween(todayISO(),x.nextDate)<=0).length;document.getElementById('healthDot').classList.toggle('attention',due>0);document.getElementById('healthTitle').textContent=due?`${due} ${tr(due===1?'avís pendent':'avisos pendents')}`:tr('Sense avisos pendents');document.getElementById('healthDetail').textContent=tr('Recordatoris de salut');}
+
 let cloudReady=false;
 let cloudSaveTimer=null;
 let currentScreen='inici';
@@ -76,13 +81,14 @@ function loadState(){
     const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem(OLD_STORAGE_KEY)||localStorage.getItem(LEGACY_STORAGE_KEY);
     if(!raw){const fresh=clone(seed);fresh.deviceId=(crypto.randomUUID?crypto.randomUUID():uid('device'));return fresh;}
     const saved=JSON.parse(raw);
+    backupState("local",saved);
     const savedNotifications=saved.notifications||{};
     const merged={...seed,...saved,profile:{...seed.profile,...saved.profile},notifications:{
       ...seed.notifications,
       ...savedNotifications,
-      email:savedNotifications.email||seed.notifications.email,
-      ntfyServer:savedNotifications.ntfyServer||seed.notifications.ntfyServer,
-      ntfyTopic:savedNotifications.ntfyTopic||seed.notifications.ntfyTopic,
+      email:savedNotifications.email??seed.notifications.email,
+      ntfyServer:savedNotifications.ntfyServer??seed.notifications.ntfyServer,
+      ntfyTopic:savedNotifications.ntfyTopic??seed.notifications.ntfyTopic,
       emailEnabled:typeof savedNotifications.emailEnabled==='boolean'?savedNotifications.emailEnabled:seed.notifications.emailEnabled,
       ntfyEnabled:typeof savedNotifications.ntfyEnabled==='boolean'?savedNotifications.ntfyEnabled:seed.notifications.ntfyEnabled
     }};
@@ -90,11 +96,10 @@ function loadState(){
     merged.guidelines=(merged.guidelines||[]).map((g,i)=>({...g,tone:g.tone||guidelineTones[i%guidelineTones.length],attachments:Array.isArray(g.attachments)?g.attachments:[]}));
     merged.journal=(merged.journal||[]).map(j=>({...j,attachments:Array.isArray(j.attachments)?j.attachments:[]}));
     if(!merged.deviceId)merged.deviceId=(crypto.randomUUID?crypto.randomUUID():uid('device'));
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(merged));
     return merged;
-  }catch{return clone(seed)}
+  }catch{window.BLAT_LOCAL_READ_ERROR=true;return clone(seed)}
 }
-function dataConfig(){return window.BLAT_CONFIG||{dataFunctionUrl:'',supabaseAnonKey:'',appId:''}}
+function dataConfig(){return (window.BLAT_CONFIG)||{dataFunctionUrl:'',supabaseAnonKey:'',appId:''}}
 function cloudConfigured(){const c=dataConfig();return !!(c.dataFunctionUrl&&c.appId)}
 async function dataRequest(payload){
   const cfg=dataConfig();if(!cfg.dataFunctionUrl)throw new Error('Backend de dades no configurat');
@@ -105,12 +110,20 @@ async function dataRequest(payload){
   if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
   return data;
 }
-async function saveStateCloud(){if(!cloudConfigured())return false;await dataRequest({action:'save',data:state});return true}
-function scheduleCloudSave(){if(!cloudReady||!cloudConfigured())return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>saveStateCloud().catch(err=>{console.error('Cloud save',err);toast('No s’ha pogut desar a Supabase')}),250)}
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));scheduleCloudSave()}
+let remoteFingerprint=null, saveQueue=Promise.resolve(), localRevision=0;
+function backupState(kind,data){try{const key='blat-track-v26-backup-'+kind;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data))}catch(err){console.warn('Backup local',err)}}
+function fingerprint(r){return r.found?JSON.stringify([r.updatedAt||'',r.data]):null}
+function cloudNotice(message){const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.hidden=!message}}
+function lockCloud(message){cloudReady=false;cloudNotice(message);document.getElementById('cloudGateMessage').textContent=message;const gate=document.getElementById('cloudGate');gate.hidden=false;document.querySelector('.app-shell').inert=true;}
+function unlockCloud(){document.getElementById('cloudGate').hidden=true;document.querySelector('.app-shell').inert=false;cloudNotice('')}
+function exportBackup(){const data={version:26,exportedAt:new Date().toISOString(),state,originalLocal:null,originalCloud:null};for(const [k,p] of [['originalLocal','local'],['originalCloud','cloud']])try{data[k]=JSON.parse(localStorage.getItem('blat-track-v26-backup-'+p)||'null')}catch{};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='blat-track-copia-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+async function saveStateCloud(){if(!cloudConfigured()||!cloudReady)return false;const snapshot=clone(state);const operation=saveQueue.catch(()=>{}).then(async()=>{if(!cloudReady)return false;const current=await dataRequest({action:'load'});if(fingerprint(current)!==remoteFingerprint){lockCloud('Les dades del núvol han canviat en un altre dispositiu. Descarrega la còpia local i recarrega abans de continuar.');return false}await dataRequest({action:'save',data:snapshot});const saved=await dataRequest({action:'load'});if(!saved.found)throw Error('No s’ha pogut verificar el desament');remoteFingerprint=fingerprint(saved);cloudNotice('');return true});saveQueue=operation;return operation}
+function scheduleCloudSave(){if(!cloudReady||!cloudConfigured())return;clearTimeout(cloudSaveTimer);cloudNotice('Desant…');cloudSaveTimer=setTimeout(()=>saveStateCloud().catch(err=>{console.error('Cloud save',err);lockCloud('No s’ha pogut verificar el desament. Descarrega la còpia local abans de recarregar.')}),150)}
+function saveState(){localRevision++;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(err){console.error(err);cloudNotice('No s’ha pogut desar la còpia local.')}scheduleCloudSave()}
 async function migrateLocalFilesToCloud(){
   if(!cloudConfigured())return;
-  const keys=new Set(['profile-photo']);
+  const keys=new Set(pets().map(p=>p.id==='legacy'?'profile-photo':'profile-photo-'+p.id));
+  for(const p of pets()){for(const g of [...p.guidelines,...p.journal])for(const a of g.attachments||[])keys.add(a.id);for(const d of p.documents)keys.add(d.id);}
   (state.guidelines||[]).forEach(g=>(g.attachments||[]).forEach(a=>a?.id&&keys.add(a.id)));
   (state.journal||[]).forEach(j=>(j.attachments||[]).forEach(a=>a?.id&&keys.add(a.id)));
   (state.documents||[]).forEach(d=>d?.id&&keys.add(d.id));
@@ -120,23 +133,23 @@ async function migrateLocalFilesToCloud(){
   }
 }
 async function bootstrapCloudState(){
-  if(!cloudConfigured())return;
+  if(!cloudConfigured()){unlockCloud();return;}
+  lockCloud('Carregant les dades de Supabase…');
   try{
-    const remote=await dataRequest({action:'load'});
+    const remote=await dataRequest({action:'load'});remoteFingerprint=fingerprint(remote);
     if(remote.found&&remote.data){
-      state={...clone(seed),...remote.data,profile:{...seed.profile,...remote.data.profile},notifications:{...seed.notifications,...remote.data.notifications}};
+      backupState('cloud',remote.data);
+      // Cloud is authoritative. Never re-upload cached files over an existing remote state.
+      state=normalizePets({...clone(seed),...remote.data,profile:{...blankProfile(),...remote.data.profile},notifications:{...seed.notifications,...remote.data.notifications}});
       localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-      cloudReady=true;
-      renderAll();
-      await migrateLocalFilesToCloud();
-      await syncNotificationBackend({silent:true});
+      cloudReady=true;renderAll();unlockCloud();
+      // Do not change cloud data or notification schedules merely by opening the app.
     }else{
-      cloudReady=true;
-      await saveStateCloud();
-      await migrateLocalFilesToCloud();
-      await syncNotificationBackend({silent:true});
+      if(window.BLAT_LOCAL_READ_ERROR)throw Error('No s’ha pogut llegir la còpia local');
+      cloudReady=true;await migrateLocalFilesToCloud();
+      if(!await saveStateCloud())return;renderAll();if(cloudReady)unlockCloud();await syncNotificationBackend({silent:true});
     }
-  }catch(err){console.error('Cloud bootstrap',err);cloudReady=true;toast('Supabase no ha carregat; treballant amb la còpia local')}
+  }catch(err){console.error('Cloud bootstrap',err);lockCloud('No s’han pogut carregar les dades de Supabase. Recarrega o descarrega una còpia local abans de continuar.');}
 }
 
 function esc(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
@@ -145,7 +158,7 @@ function linkify(s=''){
   const safe=esc(s);
   return safe.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,'<br>');
 }
-function formatDate(iso){if(!iso)return'Sense data';return new Intl.DateTimeFormat('ca-ES',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.slice(0,10)+'T12:00:00'))}
+function formatDate(iso){if(!iso)return tr('Sense data');return new Intl.DateTimeFormat(({ca:'ca-ES',es:'es-ES',en:'en-GB'})[state.language]||'ca-ES',{day:'numeric',month:'short',year:'numeric'}).format(new Date(iso.slice(0,10)+'T12:00:00'))}
 function daysBetween(a,b){return Math.ceil((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)}
 function addInterval(dateStr,value,unit){
   if(!dateStr||!value)return'';
@@ -168,11 +181,12 @@ function addInterval(dateStr,value,unit){
   const yy=d.getFullYear(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');
   return `${yy}-${mm}-${dd}`;
 }
-function dueText(date){if(!date)return'Sense data';const diff=daysBetween(todayISO(),date);if(diff<0)return`Fa ${Math.abs(diff)} dies`;if(diff===0)return'Avui';if(diff===1)return'Demà';return`D’aquí ${diff} dies`}
-function unitLabel(unit,val){const one=Number(val)===1;return({days:one?'dia':'dies',weeks:one?'setmana':'setmanes',months:one?'mes':'mesos',years:one?'any':'anys'})[unit]||unit}
-function categoryIcon(cat){return({'Vacuna':'syringe','Desparasitació':'pill','Medicació':'heart','Higiene':'sparkles','Revisió':'clipboard','Altres':'file'})[cat]||'file'}
-function formatTone(format,category=''){return({'Vacuna':'yellow','Pastilla':'mint','Pipeta':'sky','Crema':'peach','Xampú':'lilac','Aliment':'orange','Injecció':'rose','Altres':'neutral'})[format]||({'Vacuna':'yellow','Desparasitació':'mint','Medicació':'lilac','Higiene':'sky','Revisió':'peach','Altres':'neutral'})[category]||'neutral'}
-function formatIcon(format,category=''){return({'Vacuna':'syringe','Pastilla':'pill','Pipeta':'droplet','Crema':'bottle','Xampú':'sparkles','Aliment':'bowl','Injecció':'syringe','Altres':'file'})[format]||categoryIcon(category)}
+function dueText(date){if(!date)return tr('Sense data');const diff=daysBetween(todayISO(),date);if(diff===0)return tr('Avui');if(diff===1)return tr('Demà');const n=Math.abs(diff);if(diff<0)return state.language==='en'?`${n} ${n===1?'day':'days'} overdue`:state.language==='es'?`Hace ${n} ${n===1?'día':'días'}`:`Fa ${n} ${n===1?'dia':'dies'}`;return state.language==='en'?`In ${n} days`:state.language==='es'?`En ${n} días`:`D’aquí ${n} dies`}
+function unitLabel(unit,val){const one=Number(val)===1;return tr(({days:one?'dia':'dies',weeks:one?'setmana':'setmanes',months:one?'mes':'mesos',years:one?'any':'anys'})[unit]||unit)}
+const CARE_META={"Desparasitació interna": ["tablet", "peach"], "Desparasitació externa": ["parasite", "peach"], "Vacuna": ["syringe", "rose"], "Revisió": ["stethoscope", "mint"], "Medicació": ["pill", "mint"], "Analítiques": ["lab", "mint"], "Raspallat": ["groom-brush", "lilac"], "Bany": ["bubbles", "sky"], "Desllanat i perruqueria": ["comb", "lilac"], "Tall d'ungles": ["paw", "sky"], "Neteja d'orelles": ["pet-ear-clean", "sky"], "Higiene dental": ["tooth", "sky"], "Neteja d'ulls": ["eye", "sky"], "Higiene": ["sparkles", "sky"], "Control de pes": ["scale", "mint"], "Alimentació": ["bowl", "yellow"], "Suplements": ["bottle", "yellow"], "Activitat física": ["activity", "mint"], "Educació i entrenament": ["pet-training", "mint"], "Altres": ["file", "neutral"], "Desparasitació": ["tablet", "peach"]};
+function careCategory(item){if(item.category==='Desparasitació'){return /extern|puces|paparres|pulgas|garrapatas|fleas|ticks/i.test(item.subtype||'')?'Desparasitació externa':'Desparasitació interna'}return item.category||'Altres'}
+function careIcon(item){return (CARE_META[careCategory(item)]||CARE_META.Altres)[0]}
+function careTone(item){return (CARE_META[careCategory(item)]||CARE_META.Altres)[1]}
 function journalTone(type=''){return({'Salut':'peach','Visita veterinari':'sky','Millora':'mint','Medicació':'lilac','Alimentació':'yellow','Altres':'neutral'})[type]||'neutral'}
 function documentTone(cat=''){return({'Carnet de vacunació':'yellow','Analítiques':'lilac','Receptes':'peach','Informes':'sky','Altres':'orange'})[cat]||'neutral'}
 function fileIcon(type=''){if(type.startsWith('image/'))return'image';if(type.includes('pdf'))return'file';return'paperclip'}
@@ -181,43 +195,50 @@ function navigate(screen){
   currentScreen=screen;
   document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.dataset.screen===screen));
   document.querySelectorAll('[data-nav]').forEach(el=>el.classList.toggle('active',el.dataset.nav===screen));
-  const titles={inici:'Inici',seguiment:'Seguiment',pautes:'Pautes',quadern:'Quadern',documents:'Documents',notificacions:'Notificacions',perfil:'Blat'};
-  document.getElementById('screenTitle').textContent=titles[screen]||'Blat al dia';
+  const titles={inici:'Inici',seguiment:'Seguiment',pautes:'Pautes',quadern:'Quadern',documents:'Documents',notificacions:'Notificacions',perfil:'Perfil',configuracio:'Configuració'};
+  document.getElementById('screenTitle').textContent=screen==='inici'?'':tr(titles[screen]||'Pet care');
+  document.body.classList.toggle('home-screen',screen==='inici');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function photoCropValues(){return {x:Number(state.profile.photoX??50),y:Number(state.profile.photoY??50),zoom:Number(state.profile.photoZoom??1)}}
 function applyPhotoCrop(img){if(!img)return;const {x,y,zoom}=photoCropValues();img.style.objectPosition=`${x}% ${y}%`;img.style.transform=`scale(${zoom})`;img.style.transformOrigin=`${x}% ${y}%`}
 function applyCropToAllPhotos(){['headerAvatar','sidebarAvatar','heroAvatar','profilePhoto'].forEach(id=>applyPhotoCrop(document.getElementById(id)))}
-function renderAll(){renderHeaderPhoto();renderHome();renderTracking();renderGuidelines();renderJournal();renderProfile();renderDocuments();renderNotifications();hydrateIcons();checkNotifications()}
+function renderAll(){renderPets();renderHeaderPhoto();renderHome();renderTracking();renderGuidelines();renderJournal();renderProfile();renderDocuments();renderNotifications();hydrateIcons();translateUI();checkNotifications()}
 async function renderHeaderPhoto(){
   await Promise.all([
-    loadBlobImage('profile-photo',document.getElementById('headerAvatar'),document.getElementById('avatarFallback')),
-    loadBlobImage('profile-photo',document.getElementById('sidebarAvatar'),document.getElementById('sidebarAvatarFallback')),
-    loadBlobImage('profile-photo',document.getElementById('heroAvatar'),document.getElementById('heroAvatarFallback'))
+    loadBlobImage(photoKey(),document.getElementById('headerAvatar'),document.getElementById('avatarFallback')),
+    loadBlobImage(photoKey(),document.getElementById('sidebarAvatar'),document.getElementById('sidebarAvatarFallback')),
+    loadBlobImage(photoKey(),document.getElementById('heroAvatar'),document.getElementById('heroAvatarFallback'))
   ]);
   applyCropToAllPhotos();
 }
 
-function renderHome(){
-  const upcoming=[...state.tracking].filter(x=>x.nextDate).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,4);
-  document.getElementById('summaryUpcoming').textContent=state.tracking.filter(x=>x.nextDate&&daysBetween(todayISO(),x.nextDate)<=30).length;
+function globalAlerts(){return orderedPets().flatMap(p=>p.tracking.filter(t=>t.nextDate&&daysBetween(todayISO(),t.nextDate)<=7).map(t=>({p,t}))).sort((a,b)=>a.t.nextDate.localeCompare(b.t.nextDate))}
+let alertPetFilter='all';
+function renderAlerts(){const all=globalAlerts(),list=orderedPets();if(alertPetFilter!=='all'&&!list.some(p=>p.id===alertPetFilter))alertPetFilter='all';const visible=all.filter(x=>alertPetFilter==='all'||x.p.id===alertPetFilter);document.getElementById('alertPetFilters').innerHTML=[{id:'all',profile:{name:tr('Totes')}},...list].map(p=>`<button class="filter-btn ${alertPetFilter===p.id?'active':''}" data-alert-filter="${esc(p.id)}">${esc(p.profile.name)} · ${all.filter(x=>(p.id==='all'||x.p.id===p.id)&&x.t.nextDate<=todayISO()).length}</button>`).join('');const due=visible.filter(x=>x.t.nextDate<=todayISO()),upcoming=visible.filter(x=>x.t.nextDate>todayISO());const globalCount=all.filter(x=>x.t.nextDate<=todayISO()).length;const badge=document.getElementById('alertBadge');badge.hidden=globalCount===0;badge.textContent=globalCount>99?'99+':globalCount;document.getElementById('globalDueCount').textContent=due.length;const row=({p,t},pending)=>`<div class="pending-task tone-${careTone(t)}"><button class="task-info" data-alert-pet="${esc(p.id)}" data-alert-item="${esc(t.id)}"><span class="task-icon">${icon(careIcon(t))}</span><span><strong>${esc(t.name||tr('Seguiment'))}</strong><span class="alert-pet-label">${icon(p.profile.species==='cat'?'cat':p.profile.species==='dog'?'dog':'paw',16)} ${esc(p.profile.name||tr('Mascota'))}</span><small>${esc(tr(careCategory(t)))}</small><span class="task-status ${t.nextDate<todayISO()?'late':''}">${esc(dueText(t.nextDate))}</span></span></button>${pending?`<button class="task-done" data-alert-done="${esc(t.id)}" data-alert-owner="${esc(p.id)}">${icon('check',18)}<span>${tr('Fet')}</span></button>`:''}</div>`;document.getElementById('globalDueList').innerHTML=due.length?due.map(x=>row(x,true)).join(''):`<div class="pending-empty">${icon('check',19)} ${tr('No tens tasques pendents')}</div>`;document.getElementById('globalUpcomingList').innerHTML=upcoming.length?upcoming.map(x=>row(x,false)).join(''):`<div class="empty">${tr('Cap avís pròxim')}</div>`;}
+function renderHome(){renderAlerts();
+  const pending=[...state.tracking].filter(x=>x.nextDate&&x.nextDate<=todayISO()).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  const upcoming=[...state.tracking].filter(x=>x.nextDate&&x.nextDate>todayISO()).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,4);
+  document.getElementById('pendingCount').textContent=pending.length;
+  document.getElementById('pendingList').innerHTML=pending.length?pending.map(item=>`<div class="pending-task tone-${careTone(item)}"><button class="task-info" data-edit-tracking="${esc(item.id)}"><span class="task-icon">${icon(careIcon(item))}</span><span><strong>${esc(item.name||tr('Seguiment'))}</strong><small>${esc(tr(careCategory(item)))} · ${esc(formatDate(item.nextDate))}</small><span class="task-status ${item.nextDate<todayISO()?'late':''}">${esc(dueText(item.nextDate))}</span></span></button><button class="task-done" data-done-tracking="${esc(item.id)}" aria-label="${esc(tr('Marcar com a fet'))}">${icon('check',18)}<span>${tr('Fet')}</span></button></div>`).join(''):`<div class="pending-empty">${icon('check',19)}<span>${tr('No tens tasques pendents')}</span></div>`;
+  document.getElementById('summaryUpcoming').textContent=state.tracking.filter(x=>x.nextDate&&daysBetween(todayISO(),x.nextDate)>0&&daysBetween(todayISO(),x.nextDate)<=30).length;
   document.getElementById('summaryGuidelines').textContent=state.guidelines.length;
   document.getElementById('summaryJournal').textContent=state.journal.length;
   document.getElementById('summaryDocuments').textContent=state.documents.length;
-  document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(item=>`<button class="card notice-card tone-${formatTone(item.format,item.category)}" data-edit-tracking="${item.id}" style="text-align:left;width:100%"><div class="notice-icon">${icon(formatIcon(item.format,item.category))}</div><div class="notice-body"><div class="notice-title">${esc(item.name||'Seguiment sense nom')}</div><div class="notice-meta">${esc(item.subtype||item.category)} · ${esc(item.format||'')}</div></div><div class="notice-date">${dueText(item.nextDate)}<span>${formatDate(item.nextDate)}</span></div></button>`).join(''):`<div class="empty"><strong>Cap avís pendent</strong>Afegeix el primer seguiment.</div>`;
+  document.getElementById('upcomingList').innerHTML=upcoming.length?upcoming.map(item=>`<button class="card notice-card tone-${careTone(item)}" data-edit-tracking="${item.id}" style="text-align:left;width:100%"><div class="notice-icon">${icon(careIcon(item))}</div><div class="notice-body"><div class="notice-title">${esc(item.name||'Seguiment sense nom')}</div><div class="notice-meta">${esc(item.subtype||tr(item.category))} · ${esc(tr(item.format||''))}</div></div><div class="notice-date">${dueText(item.nextDate)}<span>${formatDate(item.nextDate)}</span></div></button>`).join(''):`<div class="empty"><strong>Cap avís pròxim</strong>Els nous recordatoris apareixeran aquí.</div>`;
   const recent=[...state.journal].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4);
-  document.getElementById('recentJournal').innerHTML=recent.length?recent.map(j=>`<button class="card notice-card tone-${journalTone(j.type)}" data-edit-journal="${j.id}" style="text-align:left;width:100%"><div class="notice-icon">${icon('notebook')}</div><div class="notice-body"><div class="notice-title">${esc(j.title||'Anotació sense títol')}</div><div class="notice-meta">${esc(j.type||'Altres')} · ${formatDate(j.date)}</div></div>${icon('chevron-right',17)}</button>`).join(''):`<div class="empty"><strong>Encara no hi ha anotacions</strong>Quan passi alguna cosa, deixa-la apuntada aquí.</div>`;
+  document.getElementById('recentJournal').innerHTML=recent.length?recent.map(j=>`<button class="card notice-card tone-${j.careCategory?careTone({category:j.careCategory}):journalTone(j.type)}" data-edit-journal="${j.id}" style="text-align:left;width:100%"><div class="notice-icon">${icon(j.careCategory?careIcon({category:j.careCategory}):'notebook')}</div><div class="notice-body"><div class="notice-title">${esc(j.title||'Anotació sense títol')}</div><div class="notice-meta">${esc(tr(j.type||'Altres'))} · ${formatDate(j.date)}</div></div>${icon('chevron-right',17)}</button>`).join(''):`<div class="empty"><strong>Encara no hi ha anotacions</strong>Quan passi alguna cosa, deixa-la apuntada aquí.</div>`;
 }
 
 function renderTracking(){
-  const cats=['Tots',...new Set(state.tracking.map(x=>x.category||'Altres'))];
+  const cats=['Tots',...new Set(state.tracking.map(careCategory))];
   document.getElementById('trackingFilters').innerHTML=cats.map(c=>`<button class="filter-btn ${trackingFilter===c?'active':''}" data-track-filter="${esc(c)}">${esc(c)}</button>`).join('');
-  const filtered=trackingFilter==='Tots'?state.tracking:state.tracking.filter(x=>(x.category||'Altres')===trackingFilter);const groups={};filtered.forEach(x=>{const cat=x.category||'Altres';(groups[cat]??=[]).push(x)});
+  const filtered=trackingFilter==='Tots'?state.tracking:state.tracking.filter(x=>careCategory(x)===trackingFilter);const groups={};filtered.forEach(x=>{const cat=careCategory(x);(groups[cat]??=[]).push(x)});
   const keys=Object.keys(groups);
-  document.getElementById('trackingGroups').innerHTML=keys.length?keys.map(cat=>`<div><div class="group-head"><h3>${esc(cat)}</h3><span class="group-count">${groups[cat].length} ${groups[cat].length===1?'item':'items'}</span></div><div class="stack">${groups[cat].sort((a,b)=>(a.nextDate||'9999').localeCompare(b.nextDate||'9999')).map(trackingCard).join('')}</div></div>`).join(''):`<div class="empty"><strong>No hi ha res aquí</strong>Pots afegir qualsevol vacuna, pastilla, crema, revisió o el que necessitis.</div>`;
+  document.getElementById('trackingGroups').innerHTML=keys.length?keys.map(cat=>`<div><div class="group-head"><h3>${esc(cat)}</h3><span class="group-count">${groups[cat].length} ${tr(groups[cat].length===1?'item':'items')}</span></div><div class="stack">${groups[cat].sort((a,b)=>(a.nextDate||'9999').localeCompare(b.nextDate||'9999')).map(trackingCard).join('')}</div></div>`).join(''):`<div class="empty"><strong>No hi ha res aquí</strong>Pots afegir qualsevol vacuna, pastilla, crema, revisió o el que necessitis.</div>`;
 }
-function trackingCard(item){return`<div class="card tracking-card tone-${formatTone(item.format,item.category)}"><div class="card-icon">${icon(formatIcon(item.format,item.category))}</div><div class="tracking-main"><h4>${esc(item.name||'Seguiment sense nom')}</h4><p>${esc(item.subtype||item.category)}${item.format?` · ${esc(item.format)}`:''}</p><div class="inline-tags"><span class="pill">${esc(item.category)}</span>${item.intervalValue?`<span class="pill">Cada ${item.intervalValue} ${unitLabel(item.intervalUnit,item.intervalValue)}</span>`:''}</div>${item.notes?`<p style="margin-top:9px">${esc(item.notes)}</p>`:''}</div><div class="tracking-actions"><div class="due">${item.nextDate?dueText(item.nextDate):'Sense data'}<br><span style="color:var(--muted);font-weight:600">${item.nextDate?formatDate(item.nextDate):''}</span></div><div><button class="tiny-btn" data-edit-tracking="${item.id}">Editar</button> <button class="done-btn" data-done-tracking="${item.id}">Fet ✓</button></div></div></div>`}
+function trackingCard(item){return`<div class="card tracking-card tone-${careTone(item)}"><div class="card-icon">${icon(careIcon(item))}</div><div class="tracking-main"><h4>${esc(item.name||'Seguiment sense nom')}</h4><p>${esc(item.subtype||tr(item.category))}${item.format?` · ${esc(tr(item.format))}`:''}</p><div class="inline-tags"><span class="pill">${esc(tr(careCategory(item)))}</span>${item.intervalValue?`<span class="pill">${tr('Cada')} ${item.intervalValue} ${unitLabel(item.intervalUnit,item.intervalValue)}</span>`:''}</div>${item.notes?`<p style="margin-top:9px">${esc(item.notes)}</p>`:''}</div><div class="tracking-actions"><div class="due">${item.nextDate?dueText(item.nextDate):item.completedAt?tr('Fet'):tr('Sense data')}<br><span style="color:var(--muted);font-weight:600">${item.nextDate?formatDate(item.nextDate):''}</span></div><div><button class="tiny-btn" data-edit-tracking="${item.id}">Editar</button> ${item.nextDate||!item.completedAt?`<button class="done-btn" data-done-tracking="${item.id}">${tr('Fet ✓')}</button>`:''}</div></div></div>`}
 
 function renderGuidelines(){
   const list=document.getElementById('guidelinesList');
@@ -274,7 +295,7 @@ async function hydrateGuidelinePreviews(){
 
 function renderJournal(){
   const items=[...state.journal].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  document.getElementById('journalTimeline').innerHTML=items.length?items.map(j=>`<div class="card journal-card tone-${journalTone(j.type)}"><div class="journal-date">${formatDate(j.date)}</div><div class="journal-head"><div><h4>${esc(j.title||'Anotació sense títol')}</h4><span class="pill">${esc(j.type||'Altres')}</span></div><button class="card-menu" data-edit-journal="${j.id}" aria-label="Editar">${icon('more')}</button></div>${j.notes?`<p style="margin-top:10px">${esc(j.notes)}</p>`:''}${j.attachments?.length?`<div class="journal-media-grid">${j.attachments.map(a=>`<button class="journal-media" data-open-journal-file="${a.id}"><div class="journal-media-preview" data-journal-preview="${a.id}">${icon(fileIcon(a.type))}</div>${a.description?`<span>${esc(a.description)}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="empty"><strong>Quadern buit</strong>Afegeix visites, símptomes, millores o qualsevol cosa que vulguis recordar.</div>`;
+  document.getElementById('journalTimeline').innerHTML=items.length?items.map(j=>`<div class="card journal-card tone-${j.careCategory?careTone({category:j.careCategory}):journalTone(j.type)}"><div class="journal-date">${formatDate(j.date)}</div><div class="journal-head"><div><h4>${esc(j.title||'Anotació sense títol')}</h4><span class="pill">${esc(tr(j.type||'Altres'))}</span></div><button class="card-menu" data-edit-journal="${j.id}" aria-label="Editar">${icon('more')}</button></div>${j.notes?`<p style="margin-top:10px">${esc(j.notes)}</p>`:''}${j.attachments?.length?`<div class="journal-media-grid">${j.attachments.map(a=>`<button class="journal-media" data-open-journal-file="${a.id}"><div class="journal-media-preview" data-journal-preview="${a.id}">${icon(fileIcon(a.type))}</div>${a.description?`<span>${esc(a.description)}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join(''):`<div class="empty"><strong>Quadern buit</strong>Afegeix visites, símptomes, millores o qualsevol cosa que vulguis recordar.</div>`;
   hydrateJournalPreviews();
 }
 async function hydrateJournalPreviews(){
@@ -283,11 +304,11 @@ async function hydrateJournalPreviews(){
 }
 
 
-function renderProfile(){const f=document.getElementById('profileForm');Object.entries(state.profile).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||''});document.getElementById('profileNameTitle').textContent=state.profile.name||'Blat';document.getElementById('profileSummary').textContent=[state.profile.breed,state.profile.weight?`${state.profile.weight} kg`:null].filter(Boolean).join(' · ');document.getElementById('sidebarDogName').textContent=state.profile.name||'Blat';document.getElementById('sidebarDogMeta').textContent=state.profile.breed||'Golden Retriever';loadBlobImage('profile-photo',document.getElementById('profilePhoto'),document.getElementById('profilePhotoFallback')).then(()=>applyPhotoCrop(document.getElementById('profilePhoto')))}
+function renderProfile(){const f=document.getElementById('profileForm');Object.entries(state.profile).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||''});document.getElementById('profileNameTitle').textContent=state.profile.name||tr('Mascota');document.getElementById('profileSummary').textContent=[state.profile.breed,state.profile.weight?`${state.profile.weight} kg`:null].filter(Boolean).join(' · ');document.getElementById('sidebarDogName').textContent=state.profile.name||tr('Mascota');document.getElementById('sidebarDogMeta').textContent=petMeta(state.profile);loadBlobImage(photoKey(),document.getElementById('profilePhoto'),document.getElementById('profilePhotoFallback')).then(()=>applyPhotoCrop(document.getElementById('profilePhoto')))}
 function renderDocuments(){
   const cats=['Tots','Carnet de vacunació','Analítiques','Receptes','Informes','Altres'];document.getElementById('documentFilters').innerHTML=cats.map(c=>`<button class="filter-btn ${documentFilter===c?'active':''}" data-doc-filter="${esc(c)}">${esc(c)}</button>`).join('');
   const docs=(documentFilter==='Tots'?state.documents:state.documents.filter(d=>d.category===documentFilter)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  document.getElementById('documentsList').innerHTML=docs.length?docs.map(d=>`<div class="card doc-card tone-${documentTone(d.category)}"><div class="doc-icon">${icon(fileIcon(d.type))}</div><div><div class="doc-title">${esc(d.name)}</div><div class="doc-meta">${esc(d.category)} · ${formatDate(d.createdAt.slice(0,10))}${d.note?` · ${esc(d.note)}`:''}</div></div><div class="doc-actions"><button data-open-doc="${d.id}" title="Obrir">${icon('external')}</button><button data-delete-doc="${d.id}" title="Eliminar">${icon('trash')}</button></div></div>`).join(''):`<div class="empty"><strong>Encara no hi ha arxius</strong>Puja el carnet de vacunació, analítiques, receptes, informes o qualsevol altre document.</div>`;
+  document.getElementById('documentsList').innerHTML=docs.length?docs.map(d=>`<div class="card doc-card tone-${documentTone(d.category)}"><div class="doc-icon">${icon(fileIcon(d.type))}</div><div><div class="doc-title">${esc(d.name)}</div><div class="doc-meta">${esc(tr(d.category))} · ${formatDate(d.createdAt.slice(0,10))}${d.note?` · ${esc(d.note)}`:''}</div></div><div class="doc-actions"><button data-open-doc="${d.id}" title="Obrir">${icon('external')}</button><button data-delete-doc="${d.id}" title="Eliminar">${icon('trash')}</button></div></div>`).join(''):`<div class="empty"><strong>Encara no hi ha arxius</strong>Puja el carnet de vacunació, analítiques, receptes, informes o qualsevol altre document.</div>`;
 }
 
 let trackingNextDateManual=false;
@@ -307,11 +328,12 @@ function openTracking(item=null){
   document.getElementById('trackingModalTitle').textContent=item?'Editar seguiment':'Nou seguiment';
   f.querySelector('[data-action="delete-tracking"]').classList.toggle('hidden',!item);
   if(item)Object.entries(item).forEach(([k,v])=>{if(f.elements[k])f.elements[k].type==='checkbox'?f.elements[k].checked=!!v:f.elements[k].value=v??''});
+  if(item)f.elements.category.value=careCategory(item);
   const calculated=calculatedTrackingNextDate();
   trackingNextDateManual=!!(item?.nextDate&&calculated&&item.nextDate!==calculated);
   if(!item)trackingNextDateManual=false;
   refreshTrackingNextDate();
-  dlg.showModal();
+  updateCareFields(item?.format||'');updateCarePreview();translateUI();dlg.showModal();
 }
 function openGuideline(item=null){
   const dlg=document.getElementById('guidelineDialog'),f=document.getElementById('guidelineForm');f.reset();f.elements.id.value='';document.getElementById('guidelineModalTitle').textContent=item?'Editar pauta':'Nova pauta';f.querySelector('[data-action="delete-guideline"]').classList.toggle('hidden',!item);
@@ -320,13 +342,14 @@ function openGuideline(item=null){
 }
 function openJournal(item=null){const dlg=document.getElementById('journalDialog'),f=document.getElementById('journalForm');f.reset();f.elements.id.value='';f.elements.date.value=todayISO();document.getElementById('journalModalTitle').textContent=item?'Editar anotació':'Nova anotació';f.querySelector('[data-action="delete-journal"]').classList.toggle('hidden',!item);if(item)Object.entries(item).forEach(([k,v])=>{if(f.elements[k]&&k!=='attachments')f.elements[k].value=v??''});journalAttachmentDraft=(item?.attachments||[]).map(a=>({...a,isNew:false,file:null,deleted:false}));renderJournalAttachmentEditor();dlg.showModal()}
 
-function markDone(id){const item=state.tracking.find(x=>x.id===id);if(!item)return;const doneDate=todayISO();item.lastDate=doneDate;if(item.intervalValue)item.nextDate=addInterval(doneDate,item.intervalValue,item.intervalUnit);state.journal.push({id:uid('j'),date:doneDate,type:'Medicació',title:`${item.name||'Seguiment'} · fet`,notes:`${item.category||'Altres'}${item.subtype?` · ${item.subtype}`:''}. Proper recordatori: ${item.nextDate?formatDate(item.nextDate):'sense data'}.`,attachments:[]});saveState();syncNotificationBackend({silent:true});renderAll();toast(`${item.name||'Seguiment'} marcat com a fet`)}
+function markDone(id){const item=state.tracking.find(x=>x.id===id);if(!item)return;const doneDate=todayISO();if(!confirm(tr('Confirmes que has fet aquesta tasca avui?')))return;item.lastDate=doneDate;item.nextDate=item.intervalValue?addInterval(doneDate,item.intervalValue,item.intervalUnit):'';item.completedAt=doneDate;state.journal.push({id:uid('j'),date:doneDate,type:careCategory(item)==='Alimentació'?'Alimentació':['Desparasitació interna','Desparasitació externa','Medicació','Suplements'].includes(careCategory(item))?'Medicació':careCategory(item)==='Revisió'?'Visita veterinari':'Salut',careCategory:careCategory(item),title:`${item.name||'Seguiment'} · ${tr('Fet')}`,notes:`${item.category||'Altres'}${item.subtype?` · ${item.subtype}`:''}. Proper recordatori: ${item.nextDate?formatDate(item.nextDate):'sense data'}.`,attachments:[]});saveState();syncNotificationBackend({silent:true});renderAll();toast(`${item.name||tr('Seguiment')} · ${tr('Fet')}`)}
 
 async function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function putLocalBlob(key,blob){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(blob,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
 async function getLocalBlob(key){const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function deleteLocalBlob(key){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
 async function putBlob(key,blob){
+  if(cloudConfigured()&&!cloudReady)throw Error('Supabase no està disponible');
   await putLocalBlob(key,blob);
   if(!cloudConfigured())return;
   const cfg=dataConfig();const form=new FormData();form.append('action','upload');form.append('appId',cfg.appId);form.append('key',key);form.append('file',blob,key);
@@ -339,11 +362,12 @@ async function getBlob(key){
   try{const data=await dataRequest({action:'download',key});const res=await fetch(data.url);if(!res.ok)throw new Error(`Error ${res.status}`);const blob=await res.blob();await putLocalBlob(key,blob);return blob}catch(err){console.error('Cloud file download',err);return null}
 }
 async function deleteBlob(key){
-  await deleteLocalBlob(key).catch(()=>{});
-  if(cloudConfigured())await dataRequest({action:'delete',key}).catch(err=>console.error('Cloud file delete',err));
+  // Retain original files in storage for recovery; removing metadata hides them in the app.
 }
-async function loadBlobImage(key,img,fallback){try{const blob=await getBlob(key);if(blob){const url=URL.createObjectURL(blob);img.src=url;img.style.display='block';fallback.style.display='none';applyPhotoCrop(img)}else{img.style.display='none';fallback.style.display='grid'}}catch{}}
-async function handleProfilePhoto(file){if(!file)return;await putBlob('profile-photo',file);state.profile.photoX=50;state.profile.photoY=50;state.profile.photoZoom=1;saveState();await renderHeaderPhoto();renderProfile();toast('Foto d’en Blat actualitzada');setTimeout(openPhotoCrop,120)}
+async function loadBlobImage(key,img,fallback){if(!img||!fallback)return;const request=uid('photo');img.dataset.request=request;if(img.dataset.objectUrl){URL.revokeObjectURL(img.dataset.objectUrl);delete img.dataset.objectUrl}img.style.display='none';fallback.style.display='grid';fallback.innerHTML=icon(state.profile.species==='cat'?'cat':state.profile.species==='dog'?'dog':'paw',32);try{const blob=await getBlob(key);if(img.dataset.request!==request)return;if(blob){const url=URL.createObjectURL(blob);img.dataset.objectUrl=url;img.src=url;img.style.display='block';fallback.style.display='none';applyPhotoCrop(img)}}catch{}}
+let cropDraft=null;
+async function handleProfilePhoto(file){if(!file)return;const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();cropDraft={img,url,pet:state.activePetId,key:photoKey(),x:0.5,y:0.5,zoom:1};document.getElementById('cropZoom').value=1;document.getElementById('photoCropDialog').showModal();drawCrop()}catch{URL.revokeObjectURL(url);toast('No s’ha pogut obrir la foto')}}
+function drawCrop(){if(!cropDraft)return;const c=document.getElementById('cropCanvas'),ctx=c.getContext('2d'),d=cropDraft;const z=Math.max(c.width/d.img.naturalWidth,c.height/d.img.naturalHeight)*d.zoom,w=d.img.naturalWidth*z,h=d.img.naturalHeight*z;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(d.img,-(w-c.width)*d.x,-(h-c.height)*d.y,w,h);document.getElementById('cropZoomOut').value=d.zoom.toFixed(2)+'×';document.getElementById('cropZoom').value=d.zoom;}
 
 function renderGuidelineAttachmentEditor(){
   const el=document.getElementById('guidelineAttachmentEditor');const visible=guidelineAttachmentDraft.map((a,i)=>({...a,_i:i})).filter(a=>!a.deleted);
@@ -386,24 +410,7 @@ async function openDocument(id){const blob=await getBlob(id);if(!blob)return;con
 async function deleteDocument(id){if(!confirm('Vols eliminar aquest arxiu?'))return;await deleteBlob(id);state.documents=state.documents.filter(x=>x.id!==id);saveState();renderDocuments();renderHome();toast('Arxiu eliminat')}
 
 
-async function openPhotoCrop(){
-  const blob=await getBlob('profile-photo');
-  if(!blob){toast('Puja primer una foto d’en Blat');return}
-  const dlg=document.getElementById('photoCropDialog'),img=document.getElementById('photoCropPreview');
-  const url=URL.createObjectURL(blob);img.src=url;img.dataset.objectUrl=url;
-  const {x,y,zoom}=photoCropValues();
-  document.getElementById('cropX').value=x;document.getElementById('cropY').value=y;document.getElementById('cropZoom').value=zoom;
-  updatePhotoCropPreview();dlg.showModal();
-}
-function updatePhotoCropPreview(){
-  const img=document.getElementById('photoCropPreview');if(!img)return;
-  const x=Number(document.getElementById('cropX').value||50),y=Number(document.getElementById('cropY').value||50),zoom=Number(document.getElementById('cropZoom').value||1);
-  img.style.objectPosition=`${x}% ${y}%`;img.style.transform=`scale(${zoom})`;img.style.transformOrigin=`${x}% ${y}%`;
-  document.getElementById('cropXOut').value=`${Math.round(x)}%`;document.getElementById('cropYOut').value=`${Math.round(y)}%`;document.getElementById('cropZoomOut').value=`${zoom.toFixed(2)}×`;
-}
-function resetPhotoCropControls(){document.getElementById('cropX').value=50;document.getElementById('cropY').value=50;document.getElementById('cropZoom').value=1;updatePhotoCropPreview()}
-
-function notificationConfig(){return window.BLAT_CONFIG||{notificationFunctionUrl:'',supabaseAnonKey:''}}
+function notificationConfig(){return (window.BLAT_CONFIG)||{notificationFunctionUrl:'',supabaseAnonKey:''}}
 function backendConfigured(){return !!notificationConfig().notificationFunctionUrl}
 function notificationSettingsFromForm(){
   const f=document.getElementById('notificationForm');
@@ -427,11 +434,11 @@ function renderNotifications(){
   const status=document.getElementById('notificationBackendStatus');
   if(status){
     status.className='backend-status '+(backendConfigured()?'connected':'pending');
-    status.innerHTML=backendConfigured()?`${icon('check',14)} Backend connectat${n.lastSync?` · ${new Intl.DateTimeFormat('ca-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(n.lastSync))}`:''}`:`${icon('info',14)} Falta connectar Supabase per als avisos automàtics`;
+    status.innerHTML=backendConfigured()?`${icon('check',14)} Backend connectat${n.lastSync?` · ${new Intl.DateTimeFormat(({ca:'ca-ES',es:'es-ES',en:'en-GB'})[state.language]||'ca-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(n.lastSync))}`:''}`:`${icon('info',14)} Falta connectar Supabase per als avisos automàtics`;
   }
-  const upcoming=[...state.tracking].filter(x=>x.nextDate).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,6);
+  const upcoming=[...state.tracking].filter(x=>x.nextDate&&x.nextDate>=todayISO()).sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,6);
   const el=document.getElementById('notificationUpcoming');
-  el.innerHTML=upcoming.length?upcoming.map(item=>`<div class="notification-reminder tone-${formatTone(item.format,item.category)}"><span class="notification-reminder-icon">${icon(formatIcon(item.format,item.category))}</span><span><strong>${esc(item.name||'Seguiment')}</strong><small>${esc(item.format||item.category||'Altres')} · ${dueText(item.nextDate)}</small></span><span class="notification-channels">${n.emailEnabled?`<i title="Email">${icon('mail',14)}</i>`:''}${n.ntfyEnabled?`<i title="ntfy">${icon('smartphone',14)}</i>`:''}</span></div>`).join(''):`<div class="empty"><strong>Cap avís programat</strong>Quan afegeixis dates a Seguiment, apareixeran aquí.</div>`;
+  el.innerHTML=upcoming.length?upcoming.map(item=>`<div class="notification-reminder tone-${careTone(item)}"><span class="notification-reminder-icon">${icon(careIcon(item))}</span><span><strong>${esc(item.name||'Seguiment')}</strong><small>${esc(tr(item.format||item.category||'Altres'))} · ${dueText(item.nextDate)}</small></span><span class="notification-channels">${n.emailEnabled?`<i title="Email">${icon('mail',14)}</i>`:''}${n.ntfyEnabled?`<i title="ntfy">${icon('smartphone',14)}</i>`:''}</span></div>`).join(''):`<div class="empty"><strong>Cap avís programat</strong>Quan afegeixis dates a Seguiment, apareixeran aquí.</div>`;
 }
 async function backendRequest(payload){
   const cfg=notificationConfig();if(!cfg.notificationFunctionUrl)throw new Error('Backend no configurat');
@@ -443,18 +450,20 @@ async function backendRequest(payload){
   return data;
 }
 async function syncNotificationBackend({silent=false}={}){
+  if(cloudConfigured()&&!cloudReady)return false;
   if(!backendConfigured()){if(!silent)toast('Configura Supabase a config.js per activar avisos automàtics');renderNotifications();return false}
   try{
-    await backendRequest({action:'sync',deviceId:state.deviceId,settings:state.notifications,tracking:state.tracking.map(({id,name,category,format,subtype,nextDate,notifyBefore,notifySameDay})=>({id,name,category,format,subtype,nextDate,notifyBefore,notifySameDay}))});
+    if(cloudConfigured()){clearTimeout(cloudSaveTimer);if(!await saveStateCloud())return false;}
+    await backendRequest({action:'sync',deviceId:state.deviceId,settings:state.notifications,tracking:pets().flatMap(p=>p.tracking.map(({id,name,category,format,subtype,nextDate,notifyBefore,notifySameDay})=>({id,name:`${p.profile.name||'Mascota'} · ${name||'Seguiment'}`,category,format,subtype,nextDate,notifyBefore,notifySameDay})))});
     state.notifications.lastSync=new Date().toISOString();saveState();renderNotifications();if(!silent)toast('Avisos sincronitzats');return true;
-  }catch(err){console.error(err);if(!silent)toast(`No s'ha pogut sincronitzar: ${err.message}`);renderNotifications();return false}
+  }catch(err){console.error(err);toast(`No s'ha pogut sincronitzar els avisos: ${err.message}`);renderNotifications();return false}
 }
 async function testNotificationChannel(channel){
   const current=notificationSettingsFromForm();state.notifications={...state.notifications,...current};saveState();renderNotifications();
   if(channel==='ntfy'&&!backendConfigured()){
     if(!current.ntfyTopic){toast('Escriu primer el topic de ntfy');return}
     try{
-      const res=await fetch(current.ntfyServer||'https://ntfy.sh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:current.ntfyTopic,title:'Blat al dia · prova',message:'Les notificacions ntfy funcionen correctament 🐾',priority:3,tags:['dog','white_check_mark']})});
+      const res=await fetch(current.ntfyServer||'https://ntfy.sh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:current.ntfyTopic,title:'Pet care · prova',message:'Les notificacions ntfy funcionen correctament 🐾',priority:3,tags:['dog','white_check_mark']})});
       if(!res.ok)throw new Error(`Error ${res.status}`);toast('Notificació ntfy enviada');
     }catch(err){console.error(err);toast(`No s'ha pogut enviar ntfy: ${err.message}`)}
     return;
@@ -463,20 +472,31 @@ async function testNotificationChannel(channel){
   try{await backendRequest({action:'test',channel,deviceId:state.deviceId,settings:current});toast(channel==='email'?'Email de prova enviat':'Notificació ntfy enviada')}catch(err){console.error(err);toast(`Error de prova: ${err.message}`)}
 }
 
-async function checkNotifications(){if(!('Notification'in window)||Notification.permission!=='granted')return;const today=todayISO();for(const item of state.tracking){if(!item.nextDate)continue;const diff=daysBetween(today,item.nextDate);const should=(item.notifySameDay&&diff===0)||(Number(item.notifyBefore)===diff);const key=`${item.id}-${today}-${diff}`;if(should&&!state.notified[key]){try{new Notification('Blat al dia',{body:diff===0?`${item.name||'Seguiment'} toca avui`:`${item.name||'Seguiment'} toca d’aquí ${diff} dies`,icon:'icons/icon-192.png'});state.notified[key]=true;saveState()}catch{}}}}
+async function checkNotifications(){if(cloudConfigured()&&!cloudReady)return;if(!('Notification'in window)||Notification.permission!=='granted')return;const today=todayISO();for(const p of pets())for(const item of p.tracking){if(!item.nextDate)continue;const diff=daysBetween(today,item.nextDate);const should=(item.notifySameDay&&diff===0)||(Number(item.notifyBefore)===diff);const key=`${item.id}-${today}-${diff}`;if(should&&!state.notified[key]){try{new Notification(p.profile.name||'Pet care',{body:diff===0?`${item.name||'Seguiment'} toca avui`:`${item.name||'Seguiment'} toca d’aquí ${diff} dies`,icon:'icons/icon-192.png'});state.notified[key]=true;saveState()}catch{}}}}
 function requestNotifications(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().then(()=>checkNotifications())}
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove('show'),2200)}
+function toast(msg){msg=tr(msg);const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove('show'),2200)}
 
 // UI events
 document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-export-backup]'))return exportBackup();
+  if(e.target.closest('[data-reload-cloud]'))return location.reload();
+  const af=e.target.closest('[data-alert-filter]');if(af){alertPetFilter=af.dataset.alertFilter;renderAlerts();translateUI();return}
+  if(e.target.closest('[data-open-alerts]')){renderAlerts();translateUI();document.getElementById('alertsDialog').showModal();return}
+  if(e.target.closest('[data-alert-settings]')){document.getElementById('alertsDialog').close();navigate('notificacions');return}
+  const alertItem=e.target.closest('[data-alert-item]');if(alertItem){document.getElementById('alertsDialog').close();switchPet(alertItem.dataset.alertPet);navigate('seguiment');return openTracking(state.tracking.find(x=>x.id===alertItem.dataset.alertItem))}
+  const alertDone=e.target.closest('[data-alert-done]');if(alertDone){const id=alertDone.dataset.alertDone;switchPet(alertDone.dataset.alertOwner);markDone(id);return}
+
+  const del=e.target.closest('[data-delete-pet]');if(del)return removePet(del.dataset.deletePet);if(e.target.closest('[data-delete-current-pet]'))return removePet(state.activePetId);
+  const pet=e.target.closest('[data-pet]');if(pet){switchPet(pet.dataset.pet);return}
+  const petEdit=e.target.closest('[data-pet-edit]');if(petEdit){switchPet(petEdit.dataset.petEdit);navigate('perfil');return}
+  if(e.target.closest('[data-add-pet]')){document.getElementById('petForm').reset();document.getElementById('petDialog').showModal();return}
+  const lang=e.target.closest('[data-lang]');if(lang){state.language=lang.dataset.lang;saveState();renderAll();navigate(currentScreen);return}
   const go=e.target.closest('[data-go]');if(go){navigate(go.dataset.go);return}
   const nav=e.target.closest('[data-nav]');if(nav){navigate(nav.dataset.nav);return}
   const q=e.target.closest('[data-quick]');if(q){if(q.dataset.quick==='tracking')openTracking();if(q.dataset.quick==='note')openJournal();return}
   if(e.target.closest('[data-action="add-tracking"]'))return openTracking();
   if(e.target.closest('[data-action="add-guideline"]'))return openGuideline();
   if(e.target.closest('[data-action="add-journal"]'))return openJournal();
-  if(e.target.closest('[data-action="crop-profile-photo"]'))return openPhotoCrop();
-  if(e.target.closest('[data-action="reset-photo-crop"]'))return resetPhotoCropControls();
   if(e.target.closest('[data-action="sync-notifications"]'))return syncNotificationBackend();
   if(e.target.closest('[data-action="test-email"]'))return testNotificationChannel('email');
   if(e.target.closest('[data-action="test-ntfy"]'))return testNotificationChannel('ntfy');
@@ -500,6 +520,22 @@ document.addEventListener('click',async e=>{
 });
 
 const trackingForm=document.getElementById('trackingForm');
+function updateCarePreview(){const item={category:trackingForm.elements.category.value};const el=document.getElementById('careCategoryIcon');el.innerHTML=icon(careIcon(item),22);el.style.background=`var(--tone-${careTone(item)}-soft,#eee)`;el.style.color=`var(--tone-${careTone(item)}-ink,#333)`}
+const CARE_FIELDS={"Desparasitació interna": {"example": "Ex. Milbemax", "label": "Presentació (opcional)", "options": ["Pastilla", "Pasta oral", "Líquid oral", "Pipeta", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": "Ex. Cucs intestinals"}, "Desparasitació externa": {"example": "Ex. Bravecto", "label": "Presentació (opcional)", "options": ["Pastilla", "Pipeta", "Collar", "Esprai", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": "Ex. Puces i paparres"}, "Vacuna": {"example": "Ex. Vacuna de la ràbia", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": "Ex. Recordatori anual"}, "Revisió": {"example": "Ex. Revisió anual", "label": "Tipus (opcional)", "options": ["Revisió rutinària", "Consulta específica", "Control postoperatori", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Medicació": {"example": "Ex. Nom del medicament", "label": "Presentació (opcional)", "options": ["Pastilla", "Càpsula", "Líquid oral", "Gotes", "Pipeta", "Crema", "Injecció", "Pols", "Esprai", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": "Ex. Indicació veterinària"}, "Analítiques": {"example": "Ex. Analítica anual", "label": "Tipus (opcional)", "options": ["Sang", "Orina", "Femta", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Raspallat": {"example": "Ex. Raspallat setmanal", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Bany": {"example": "Ex. Bany mensual", "label": "On? (opcional)", "options": ["A casa", "Perruqueria", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Desllanat i perruqueria": {"example": "Ex. Desllanat", "label": "On? (opcional)", "options": ["A casa", "Perruqueria", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Tall d'ungles": {"example": "Ex. Tall d’ungles", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Neteja d'orelles": {"example": "Ex. Neteja d’orelles", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Higiene dental": {"example": "Ex. Raspallat dental", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Neteja d'ulls": {"example": "Ex. Neteja d’ulls", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Higiene": {"example": "Ex. Neteja de potes", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Control de pes": {"example": "Ex. Pes mensual", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Alimentació": {"example": "Ex. Canvi de pinso", "label": "Tipus (opcional)", "options": ["Pinso", "Menjar humit", "Dieta casolana", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Suplements": {"example": "Ex. Omega 3", "label": "Presentació (opcional)", "options": ["Pastilla", "Càpsula", "Líquid oral", "Pols", "Pasta oral", "Altres"], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}, "Activitat física": {"example": "Ex. Passeig llarg", "label": "Tipus (opcional)", "options": ["Passeig", "Joc", "Esport", "Altres"], "detailLabel": "Objectiu (opcional)", "detailPlaceholder": "Ex. 30 minuts"}, "Educació i entrenament": {"example": "Ex. Practicar la crida", "label": "Tipus de sessió (opcional)", "options": ["Sessió a casa", "Classe amb educador", "Classe grupal", "Socialització", "Altres"], "detailLabel": "Objectiu (opcional)", "detailPlaceholder": "Ex. Millorar la crida"}, "Altres": {"example": "Ex. Nom del seguiment", "label": null, "options": [], "detailLabel": "Detalls (opcional)", "detailPlaceholder": ""}};
+function updateCareFields(previous=''){
+ const f=trackingForm, r=CARE_FIELDS[f.elements.category.value]||CARE_FIELDS.Altres;
+ const values=[...r.options]; if(previous&&!values.includes(previous))values.push(previous);
+ const field=document.getElementById('careFormatField'), select=f.elements.format;
+ field.classList.toggle('hidden',!values.length);
+ document.getElementById('careFormatLabel').textContent=r.label||'Format anterior (opcional)';
+ select.replaceChildren(new Option('—',''),...values.map(v=>new Option(v,v)));
+ select.value=previous||'';
+ f.elements.name.placeholder=r.example;
+ document.getElementById('careDetailLabel').textContent=r.detailLabel;
+ f.elements.subtype.placeholder=r.detailPlaceholder;
+ translateUI();
+}
+trackingForm.elements.category.addEventListener('change',()=>{updateCareFields();updateCarePreview()});
 ['lastDate','intervalValue','intervalUnit'].forEach(name=>trackingForm.elements[name].addEventListener('input',()=>refreshTrackingNextDate({force:true})));
 trackingForm.elements.intervalUnit.addEventListener('change',()=>refreshTrackingNextDate({force:true}));
 trackingForm.elements.nextDate.addEventListener('input',()=>{
@@ -512,11 +548,17 @@ document.getElementById('trackingForm').addEventListener('submit',e=>{e.preventD
 document.getElementById('guidelineForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const obj=Object.fromEntries(new FormData(f));obj.attachments=await saveGuidelineAttachments();if(obj.id){const i=state.guidelines.findIndex(x=>x.id===obj.id);state.guidelines[i]={...state.guidelines[i],...obj}}else{obj.id=uid('g');obj.tone=['peach','mint','lilac','sky','yellow','rose'][state.guidelines.length%6];state.guidelines.push(obj)}saveState();f.closest('dialog').close();renderAll();toast('Pauta desada')});
 
 document.getElementById('journalForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,obj=Object.fromEntries(new FormData(f));obj.attachments=await saveJournalAttachments();if(obj.id){const i=state.journal.findIndex(x=>x.id===obj.id);state.journal[i]={...state.journal[i],...obj}}else{obj.id=uid('j');state.journal.push(obj)}saveState();f.closest('dialog').close();renderAll();toast('Anotació desada')});
-document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();state.profile=Object.fromEntries(new FormData(e.currentTarget));saveState();renderAll();toast('Fitxa desada')});
-['cropX','cropY','cropZoom'].forEach(id=>document.getElementById(id)?.addEventListener('input',updatePhotoCropPreview));
-document.getElementById('photoCropForm')?.addEventListener('submit',e=>{e.preventDefault();state.profile.photoX=Number(document.getElementById('cropX').value||50);state.profile.photoY=Number(document.getElementById('cropY').value||50);state.profile.photoZoom=Number(document.getElementById('cropZoom').value||1);saveState();applyCropToAllPhotos();applyPhotoCrop(document.getElementById('profilePhoto'));document.getElementById('photoCropDialog').close();toast('Enquadrament desat')});
-document.getElementById('photoCropDialog')?.addEventListener('close',()=>{const img=document.getElementById('photoCropPreview');if(img?.dataset.objectUrl){URL.revokeObjectURL(img.dataset.objectUrl);delete img.dataset.objectUrl}});
-document.getElementById('profilePhotoInput').addEventListener('change',e=>handleProfilePhoto(e.target.files[0]));
+document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();state.profile={...state.profile,...Object.fromEntries(new FormData(e.currentTarget))};saveState();renderAll();toast('Fitxa desada')});
+const cropZoomControl=document.getElementById('cropZoom'),cropViewport=document.getElementById('cropViewport'),cropPointers=new Map();
+cropZoomControl.addEventListener('input',()=>{if(cropDraft){cropDraft.zoom=Number(cropZoomControl.value);drawCrop()}});
+const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
+cropViewport.addEventListener('pointerdown',e=>{if(!cropDraft)return;cropViewport.setPointerCapture(e.pointerId);cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+cropViewport.addEventListener('pointermove',e=>{if(!cropDraft||!cropPointers.has(e.pointerId))return;const old=cropPointers.get(e.pointerId),other=[...cropPointers].find(([id])=>id!==e.pointerId)?.[1],d=cropDraft;cropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(other){const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(a>0)d.zoom=clamp(d.zoom*b/a,1,3)}else{const size=cropViewport.clientWidth,z=Math.max(size/d.img.naturalWidth,size/d.img.naturalHeight)*d.zoom;d.x=clamp(d.x-(e.clientX-old.x)/Math.max(1,d.img.naturalWidth*z-size));d.y=clamp(d.y-(e.clientY-old.y)/Math.max(1,d.img.naturalHeight*z-size));}drawCrop()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>cropViewport.addEventListener(t,e=>cropPointers.delete(e.pointerId)));
+cropViewport.addEventListener('wheel',e=>{if(cropDraft){e.preventDefault();cropDraft.zoom=clamp(cropDraft.zoom*Math.exp(-e.deltaY*.002),1,3);drawCrop()}},{passive:false});
+document.getElementById('photoCropForm').addEventListener('submit',async e=>{e.preventDefault();if(!cropDraft)return;const d=cropDraft;const blob=await new Promise(r=>document.getElementById('cropCanvas').toBlob(r,'image/jpeg',.92));if(!blob||state.activePetId!==d.pet)return;await putBlob(d.key,blob);state.profile.photoX=50;state.profile.photoY=50;state.profile.photoZoom=1;saveState();document.getElementById('photoCropDialog').close();renderAll();toast('Foto actualitzada')});
+document.getElementById('photoCropDialog').addEventListener('close',()=>{if(cropDraft)URL.revokeObjectURL(cropDraft.url);cropDraft=null;cropPointers.clear()});
+document.getElementById('profilePhotoInput').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';handleProfilePhoto(file)});
 document.getElementById('documentInput').addEventListener('change',e=>{queueDocuments(e.target.files);e.target.value=''});
 document.getElementById('guidelineFiles').addEventListener('change',e=>{addGuidelineFiles(e.target.files);e.target.value=''});
 document.getElementById('guidelineAttachmentEditor').addEventListener('input',e=>{const inp=e.target.closest('[data-attachment-desc]');if(!inp)return;const a=guidelineAttachmentDraft[Number(inp.dataset.attachmentDesc)];if(a)a.description=inp.value});
@@ -526,6 +568,14 @@ document.getElementById('docCategoryForm').addEventListener('submit',e=>{e.preve
 
 document.getElementById('notificationForm').addEventListener('submit',async e=>{e.preventDefault();state.notifications={...state.notifications,...notificationSettingsFromForm()};saveState();renderNotifications();const synced=await syncNotificationBackend({silent:true});toast(synced?'Notificacions desades i sincronitzades':'Notificacions desades');});
 
-hydrateIcons();
+document.getElementById('petForm').addEventListener('submit',e=>{e.preventDefault();const obj=Object.fromEntries(new FormData(e.currentTarget));if(!obj.name.trim())return;obj.name=obj.name.trim();e.currentTarget.closest('dialog').close();if(!state.profile.name&&!state.tracking.length&&!state.guidelines.length&&!state.journal.length&&!state.documents.length){state.profile={...blankProfile(),...obj};saveState();renderAll();navigate('inici')}else addPet(obj)});
+const translationObserver=new MutationObserver(()=>{translationObserver.disconnect();translateUI();translationObserver.observe(document.body,{subtree:true,childList:true,characterData:true})});
+translationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+hydrateIcons();navigate('inici');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-renderAll();checkNotifications();bootstrapCloudState();
+if(cloudConfigured()){bootstrapCloudState()}else{renderAll();checkNotifications();unlockCloud()}
+
+let lastRenderedDay=todayISO(); setInterval(()=>{if(todayISO()!==lastRenderedDay){lastRenderedDay=todayISO();renderPets();renderHome();renderTracking();translateUI();checkNotifications()}},60000);
+
+
+window.addEventListener("unhandledrejection",e=>{console.error(e.reason);toast("No s’ha pogut completar l’acció. Comprova la connexió i torna-ho a provar.")});

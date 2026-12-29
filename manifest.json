@@ -1,7 +1,7 @@
 {
-  "name": "Blat al dia",
-  "short_name": "Blat",
-  "description": "Seguiment de salut, recordatoris, pautes i documents d'en Blat.",
+  "name": "Pet care",
+  "short_name": "Pet care",
+  "description": "Salut, seguiment i cures de les teves mascotes.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f5f6",

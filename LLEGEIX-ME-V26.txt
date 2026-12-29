@@ -1,0 +1,26 @@
+PET CARE / BLAT TRACK — V26 · PAQUET D'ACTUALITZACIÓ
+
+Aquest paquet conté únicament els sis fitxers que cal substituir o afegir al repositori original. No inclou config.js, .git, icons ni supabase: conserva'ls a la carpeta original.
+
+ABANS DE PUBLICAR
+1. Tanca les versions antigues de l'app en tots els dispositius. Fes una còpia del repositori local. No desinstal·lis l'app ni esborris les dades del navegador.
+2. Fes una còpia de les dades de Supabase: exporta la taula blat_app_state i guarda una còpia dels fitxers de Storage (blat-files). El ZIP del repositori NO conté les dades personals de la base de dades.
+3. GitHub Desktop > Fetch origin / Pull origin (si hi ha canvis). Repository > Show in Finder. Si hi ha canvis locals pendents, conserva'ls abans d'actualitzar.
+4. Descomprimeix aquest ZIP. Copia els sis fitxers index.html, styles.css, app.js, i18n.js, manifest.json i sw.js DINS de la carpeta original blat-track. Accepta substituir els fitxers existents. No substitueixis la carpeta del repositori ni config.js.
+5. A GitHub Desktop revisa els canvis; el commit pot dir "V26 - redisseny i multimascota". Fes Commit to main i Push origin (o publica a una branca de prova abans, si prefereixes).
+6. Obre l'URL habitual de GitHub Pages quan el desplegament s'hagi completat. Comprova que el Blat, els seguiments, quadern i documents coincideixen amb els d'abans, abans de modificar-los. Tanca/reobre l'app instal·lada perquè es carregui la nova versió. No esborris les dades del navegador.
+7. Ves a Configuració > Còpia de seguretat i descarrega el JSON. No inclou fitxers adjunts; per aquests mantén la còpia d'Storage. A Notificacions verifica les preferències i prova el canal que facis servir. En acabar un seguiment, comprova la data següent i el quadern. No completis una tasca real només per provar-la: crea una de prova i elimina-la després.
+
+QUÈ CANVIA
+- Interfície V26, nom provisional Pet care; es conserva la icona original d'instal·lació fins a tenir el logo definitiu.
+- Multimascota, idiomes CA/ES/EN, categories i formularis dinàmics, tasques vençudes persistents, avisos globals amb filtre per mascota.
+- Manté les claus originals de localStorage i IndexedDB, el mateix appId i els identificadors d'arxius. El perfil existent es converteix en la primera mascota (legacy). No s'inclou Milo ni cap registre de demostració.
+- Càrrega prioritària de Supabase; no escriu al núvol només per obrir una base existent. Còpia JSON de l'estat anterior quan és accessible. Si falla la connexió, bloqueja l'edició i permet exportar la còpia local. Detecta canvis remots abans de desar (no és un bloqueig transaccional del servidor; evita editar simultàniament des de diversos dispositius).
+- Eliminar una mascota o adjunt elimina les referències de l'app però conserva els fitxers físics a Storage/IndexedDB per poder recuperar-los. La neteja definitiva s'hauria de gestionar més endavant.
+- No s'han canviat les Edge Functions, les taules SQL ni les dades reals. Els avisos externs poden seguir mostrant el nom antic fins a canviar el backend.
+
+PROVES I LÍMITS
+Sintaxi JS verificada. Prova de lògica amb Supabase simulat: càrrega antiga, còpies, conservació dels IDs, completat/recurrència, canvi de mascota, desament i detecció de conflictes. El navegador de l'entorn de prova ha bloquejat la navegació, de manera que no s'ha pogut validar la interfície desplegada, l'actualització de la PWA, els adjunts reals ni l'enviament efectiu d'avisos. Comprova-ho abans de confiar en la nova versió. No és encara una versió comercial multiusuari: falta autenticació i aïllament per compte.
+
+RECUPERACIÓ
+Si apareix un error en carregar Supabase, no esborris dades: descarrega el JSON abans de recarregar. Si cal desfer el desplegament, conserva la còpia de les dades i reverteix el commit a GitHub Desktop. No utilitzis la versió antiga per editar dades que ja hagin estat migrades a multimascota, perquè no coneix tots els nous camps. La restauració de la base de dades s'ha de fer només a partir d'una còpia verificada.
