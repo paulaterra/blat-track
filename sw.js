@@ -1,5 +1,5 @@
-const CACHE='blat-track-v26';
-const ASSETS=['./','./index.html','./styles.css?v=26','./config.js?v=26','./i18n.js?v=26','./app.js?v=26','./manifest.json','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='blat-track-v30';
+const ASSETS=['./','./index.html','./styles.css?v=30','./config.js?v=30','./i18n.js?v=30','./app.js?v=30','./manifest.json?v=30','./icons/icon-192.png','./icons/icon-192.png?v=30','./icons/apple-touch-icon.png?v=30','./icons/blami-symbol.svg?v=30','./icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('blat-track-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return; if(!ASSETS.some(a=>new URL(a,self.registration.scope).href===u.href)&&e.request.mode!=='navigate')return; e.respondWith(fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok){const c=await caches.open(CACHE);await c.put(e.request,r.clone())}return r}).catch(async()=>{const c=await caches.open(CACHE);return (await c.match(e.request))||(e.request.mode==='navigate'?await c.match('./index.html'):Response.error())}));});

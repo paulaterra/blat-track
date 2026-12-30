@@ -1,0 +1,11 @@
+BLAMI · V30 — ACTUALITZACIÓ DE LA V26/V29
+
+1. Fes una còpia de seguretat de les dades i documents abans d’actualitzar.
+2. GitHub Desktop > Repository > Show in Finder.
+3. Copia els sis fitxers (index.html, styles.css, app.js, i18n.js, manifest.json, sw.js) i els quatre arxius de la carpeta icons/ a les ubicacions equivalents del repositori. No eliminis config.js, .git ni supabase/.
+4. Commit to main > Push origin.
+5. Comprova les dades existents del Blat abans de fer canvis.
+
+Es manté l’URL, el backend i les claus de dades de la V26. Les proves són locals amb dades simulades: la sincronització real no s’ha verificat. La icona instal·lada pot quedar en memòria cau. No desinstal·lis ni esborris dades fins que hagis comprovat la còpia de seguretat.
+
+V30: nova icona de Símptomes i malestar (cercle amb exclamació).
