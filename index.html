@@ -10,17 +10,18 @@
 <meta content="Blami" name="apple-mobile-web-app-title"/>
 
 <title>Blami</title>
-<link href="manifest.json?v=30" rel="manifest"/><link href="icons/apple-touch-icon.png?v=30" rel="apple-touch-icon"/><link href="icons/icon-192.png?v=30" rel="icon"/><link href="styles.css?v=30" rel="stylesheet"/></head>
+<link href="manifest.json?v=34" rel="manifest"/><link href="icons/apple-touch-icon.png?v=34" rel="apple-touch-icon"/><link href="icons/icon-192.png?v=34" rel="icon"/><link href="styles.css?v=34" rel="stylesheet"/></head>
 <body>
 <div class="app-shell">
 <aside class="sidebar">
 <button aria-label="Anar a inici" class="brand" data-go="inici">
-<span class="brand-mark blami-logo"><img src="icons/blami-symbol.svg?v=30" alt=""/></span>
+<span class="brand-mark blami-logo"><img src="icons/blami-symbol.svg?v=34" alt=""/></span>
 <span><strong>Blami</strong><small>Salut i seguiment</small></span>
 </button>
 <nav aria-label="Navegació principal" class="side-nav">
 <button class="side-item active" data-nav="inici"><span data-icon="home"></span><span>Inici</span></button>
 <button class="side-item" data-nav="seguiment"><span data-icon="calendar"></span><span>Seguiment</span></button>
+<button class="side-item" data-nav="pes"><span data-icon="scaleWeight"></span><span>Pes</span></button>
 <button class="side-item" data-nav="pautes"><span data-icon="clipboard"></span><span>Pautes</span></button>
 <button class="side-item" data-nav="quadern"><span data-icon="notebook"></span><span>Quadern</span></button>
 <button class="side-item" data-nav="documents"><span data-icon="folder"></span><span>Documents</span></button>
@@ -37,7 +38,7 @@
 </aside>
 <div class="app-content">
 <header class="topbar">
-<div class="topbar-heading"><button aria-label="Anar a inici" class="app-wordmark" data-go="inici"><span class="app-logo blami-logo"><img src="icons/blami-symbol.svg?v=30" alt=""/></span><strong>Blami</strong></button><h1 id="screenTitle"></h1></div><button aria-label="Centre d’avisos" class="alerts-button" data-open-alerts=""><span data-icon="bell"></span><span class="alert-badge" hidden="" id="alertBadge"></span></button>
+<div class="topbar-heading"><button aria-label="Anar a inici" class="app-wordmark" data-go="inici"><span class="app-logo blami-logo"><img src="icons/blami-symbol.svg?v=34" alt=""/></span><strong>Blami</strong></button><h1 id="screenTitle"></h1></div><button aria-label="Centre d’avisos" class="alerts-button" data-open-alerts=""><span data-icon="bell"></span><span class="alert-badge" hidden="" id="alertBadge"></span></button>
 <button aria-label="Configuració" class="settings-button" data-go="configuracio"><span data-icon="settings"></span></button><button aria-label="Obrir perfil" class="avatar-button" data-go="perfil">
 <img alt="Foto de la mascota" id="headerAvatar"/>
 <span data-icon="paw" id="avatarFallback"></span>
@@ -62,6 +63,7 @@
 <button class="summary-card" data-go="documents"><span class="summary-icon" data-icon="file"></span><span><strong id="summaryDocuments">0</strong><small>documents</small></span><span data-icon="chevron-right"></span></button>
 </div>
 </div>
+<button class="weight-home" data-go="pes" hidden="" id="weightHome"></button>
 <div class="quick-actions"><button class="primary-btn" data-quick="tracking"><span data-icon="plus"></span> Afegir seguiment</button><button class="secondary-btn" data-quick="note"><span data-icon="edit"></span> Anotació</button></div>
 <div class="dashboard-grid">
 <section class="panel">
@@ -94,6 +96,10 @@
 <button class="primary-btn" data-action="add-guideline"><span data-icon="plus"></span> Nova pauta</button>
 </div>
 <div class="guidelines-grid" id="guidelinesList"></div>
+</section>
+<section class="screen weight-screen" data-screen="pes">
+<div class="page-heading"><div><span class="eyebrow">BENESTAR</span><h2>Control del pes</h2><p>Registra el pes i consulta com evoluciona al llarg del temps.</p></div><button class="primary-btn" data-weight-add=""><span data-icon="plus"></span> Registrar pes</button></div>
+<div class="weight-context" id="weightContext"></div><div class="weight-panel" id="weightPanel"></div>
 </section>
 <section class="screen" data-screen="quadern">
 <div class="page-heading">
@@ -167,7 +173,7 @@
 <label>Nom<input name="name" required=""/></label><label>Espècie<select name="species"><option value="dog">Gos</option><option value="cat">Gat</option><option value="other">Altres</option></select></label>
 <label>Raça<input name="breed"/></label>
 <label>Data de naixement<input name="birthdate" type="date"/></label>
-<label>Pes (kg)<input name="weight" step="0.1" type="number"/></label>
+<label>Pes (kg)<input min="0" name="weight" step="0.01" type="number"/><button class="text-btn" data-go="pes" type="button">Control del pes</button></label>
 <label>Microxip<input name="microchip"/></label>
 <label>Veterinari habitual<input name="vet"/></label>
 <label class="span-2">Al·lèrgies<textarea name="allergies" rows="3"></textarea></label>
@@ -186,6 +192,7 @@
 <nav aria-label="Navegació principal" class="bottom-nav">
 <button class="nav-item active" data-nav="inici"><span data-icon="home"></span><small>Inici</small></button>
 <button class="nav-item" data-nav="seguiment"><span data-icon="calendar"></span><small>Seguiment</small></button>
+<button class="nav-item" data-nav="pes"><span data-icon="scaleWeight"></span><small>Pes</small></button>
 <button class="nav-item" data-nav="pautes"><span data-icon="clipboard"></span><small>Pautes</small></button>
 <button class="nav-item" data-nav="quadern"><span data-icon="notebook"></span><small>Quadern</small></button>
 <button class="nav-item" data-nav="documents"><span data-icon="folder"></span><small>Docs</small></button>
@@ -283,5 +290,7 @@ Si només té ferida → Crema Y" rows="6"></textarea></label>
 </dialog>
 
 
-<div class="cloud-gate" hidden="" id="cloudGate" role="alert"><div><h2>Blami</h2><p id="cloudGateMessage">Carregant…</p><button class="primary-btn" data-reload-cloud="">Recarregar</button><button class="secondary-btn" data-export-backup="">Descarregar còpia JSON</button></div></div><script src="config.js?v=30"></script><script src="i18n.js?v=30"></script><script src="app.js?v=30"></script></body>
+<dialog id="weightDialog"><div class="dialog-inner"><div class="dialog-head"><div><span class="eyebrow">CONTROL DEL PES</span><h2 id="weightDialogTitle">Registrar pes</h2><p id="weightDialogPet"></p></div><button aria-label="Tancar" class="icon-btn" data-close="" type="button"><span data-icon="x"></span></button></div><form class="weight-form" id="weightForm"><input name="id" type="hidden"/><label>Data<input name="date" required="" type="date"/></label><label>Pes (kg)<input inputmode="decimal" maxlength="12" name="kg" placeholder="40,5" required="" type="text"/></label><label>Observacions (opcional)<textarea maxlength="500" name="note"></textarea></label><div class="dialog-actions"><button class="secondary-btn" data-close="" type="button">Cancel·lar</button><button class="primary-btn" type="submit">Desar registre</button></div></form></div></dialog>
+<dialog id="weightTargetDialog"><div class="dialog-inner"><div class="dialog-head"><div><span class="eyebrow">CONTROL DEL PES</span><h2>Rang de pes objectiu</h2><p id="weightTargetPet"></p></div><button aria-label="Tancar" class="icon-btn" data-close="" type="button"><span data-icon="x"></span></button></div><form class="weight-form" id="weightTargetForm"><p class="muted" style="font-size:13px;margin:0;line-height:1.55">Consulta amb el teu veterinari quin és el rang de pes adequat per a la teva mascota.</p><div class="weight-target-fields"><label>Mínim (kg)<input inputmode="decimal" maxlength="12" name="min" required="" type="text"/></label><label>Màxim (kg)<input inputmode="decimal" maxlength="12" name="max" required="" type="text"/></label></div><p class="weight-target-error" hidden="" id="weightTargetError" role="alert"></p><button class="weight-target-remove" hidden="" id="weightTargetRemove" type="button">Eliminar rang objectiu</button><div class="dialog-actions"><button class="secondary-btn" data-close="" type="button">Cancel·lar</button><button class="primary-btn" type="submit">Desar objectiu</button></div></form></div></dialog>
+<div class="cloud-gate" hidden="" id="cloudGate" role="alert"><div><h2>Blami</h2><p id="cloudGateMessage">Carregant…</p><button class="primary-btn" data-reload-cloud="">Recarregar</button><button class="secondary-btn" data-export-backup="">Descarregar còpia JSON</button></div></div><script src="config.js?v=34"></script><script src="i18n.js?v=34"></script><script src="app.js?v=34"></script></body>
 </html>

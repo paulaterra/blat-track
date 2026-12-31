@@ -1,0 +1,21 @@
+BLAMI · V34 — CONTROL DEL PES
+
+ACTUALITZACIÓ DEL REPOSITORI EXISTENT
+1. Fes una còpia del repositori i exporta una còpia JSON de les dades des de Blami, si està disponible.
+2. Tanca Blami abans d'actualitzar. Descomprimeix aquest ZIP en una carpeta temporal.
+3. GitHub Desktop > Repository > Show in Finder.
+4. Substitueix NOMÉS index.html, styles.css, app.js, i18n.js i sw.js pels del ZIP. La resta de fitxers són còpies originals i no cal substituir-los.
+5. No eliminis .git, config.js, icons/, supabase/ ni cap arxiu de dades. No desinstal·lis la PWA ni esborris la memòria del navegador.
+6. Commit: V34 - Add weight tracking and monthly reminders. Push origin.
+7. Obre Blami, comprova els perfils i el seguiment existent, i entra a Pes. Comprova la sincronització d'avisos a Configuració/Notificacions.
+
+NOVETATS
+- Historial de pes per mascota, registres manuals i rang objectiu opcional.
+- Gràfic amb valors visibles i franja verda del rang. Disseny adaptat a mòbil i escriptori.
+- L'animal actiu es tria a Inici; no hi ha selector dins de Pes.
+- Recordatori mensual configurable (dies 1–28), per defecte dia 1. No es repeteix si ja hi ha una pesada aquell mes.
+- Els avisos es transmeten al backend existent com a dates individuals per als pròxims 24 mesos; es renoven amb l'ús de l'app i quan es modifiquen registres o avisos. Requereixen un canal activat i el cron existent operatiu.
+- Es mantenen les claus de localStorage, la sincronització Supabase, el mecanisme de còpia i protecció de dades i la configuració originals. No cal modificar ni desplegar les Edge Functions per a aquesta versió.
+
+VALIDACIÓ
+Sintaxi JS i prova de navegador amb backend simulat: càrrega de dades existents, enviament de dates programades, registre de pes, rang objectiu, separació de mascotes i desament al servidor simulat. No s'ha contactat el Supabase real ni s'han enviat notificacions ntfy reals. Verifica-ho després del desplegament.
