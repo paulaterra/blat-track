@@ -1,0 +1,5 @@
+BLAMI V35
+
+Canvis sobre V34: els botons de tres punts del Quadern utilitzen els colors de la categoria; Pes passa després de Quadern a la navegació mòbil i d’escriptori.
+
+Si ja tens V34 publicada, substitueix només index.html, styles.css i sw.js. Conserva la resta de fitxers i la configuració actual. La memòria cau del service worker passa a v35.
